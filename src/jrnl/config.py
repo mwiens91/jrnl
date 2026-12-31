@@ -2,7 +2,8 @@
 
 import os
 import yaml
-from .constants import CONFIG_KEYS, JOURNAL_PATH
+from .constants import CONFIG_DEFAULTS, EDITOR, JOURNAL_PATH
+from .helpers import get_user_editor
 
 
 class ConfigNotFoundException(Exception):
@@ -55,18 +56,21 @@ def get_config() -> dict[str, str | bool | int]:
                     # Bad config file
                     raise ConfigInvalidException
 
-                # Verify the config file contains required options
-                if not CONFIG_KEYS.issubset(set(config_dict.keys())):
+                if not isinstance(config_dict, dict):
+                    raise ConfigInvalidException
+                path = config_dict.get(JOURNAL_PATH)
+                if not isinstance(path, str) or not path.strip():
                     raise ConfigInvalidException
 
                 # Expand path
                 # TODO: you should probably validate the path too and
                 # ensure it's a valid absolute path
-                config_dict[JOURNAL_PATH] = os.path.expanduser(
-                    os.path.expandvars(config_dict[JOURNAL_PATH])
-                )
-
-                return config_dict
+                return {
+                    **CONFIG_DEFAULTS,
+                    EDITOR: get_user_editor(default="sensible-editor"),
+                    **config_dict,
+                    JOURNAL_PATH: os.path.expanduser(os.path.expandvars(path)),
+                }
 
     # None of earlier config files checked out
     raise ConfigNotFoundException

@@ -17,7 +17,16 @@ Set up your journal by printing out a config file, like so:
 jrnl --setup
 ```
 
-and fill out the path to the root of your journal.
+and fill out the path to the root of your journal. Only `journal_path` is
+required. For example, a minimal `~/.jrnlrc` can contain just this line:
+
+```yaml
+journal_path: ~/journal
+```
+
+If you omit `editor`, jrnl tries `$EDITOR` and then `sensible-editor`. The
+`-e` option still takes precedence. Other omitted settings use the defaults
+shown by `jrnl --setup`.
 
 ### Using jrnl
 

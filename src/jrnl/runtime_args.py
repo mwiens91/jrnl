@@ -7,8 +7,7 @@ from .constants import (
     EDITOR,
     JOURNAL_PATH,
     HOURS_PAST_MIDNIGHT_INCLUDED_IN_DATE,
-    CREATE_NEW_ENTRIES_WHEN_SPECIFYING_DATES,
-    WRITE_TIMESTAMPS_BY_DEFAULT,
+    CONFIG_DEFAULTS,
 )
 from .helpers import get_user_editor
 from .version import DESCRIPTION, NAME, VERSION
@@ -19,12 +18,11 @@ class PrintConfigAction(argparse.Action):
 
     def __call__(self, parser, namespace, values, option_string=None):
         # Build configuration file
-        confdict = dict()
-        confdict[EDITOR] = get_user_editor()
-        confdict[JOURNAL_PATH] = "~/path/to/journal"
-        confdict[HOURS_PAST_MIDNIGHT_INCLUDED_IN_DATE] = 4
-        confdict[CREATE_NEW_ENTRIES_WHEN_SPECIFYING_DATES] = False
-        confdict[WRITE_TIMESTAMPS_BY_DEFAULT] = True
+        confdict = {
+            **CONFIG_DEFAULTS,
+            EDITOR: get_user_editor(),
+            JOURNAL_PATH: "~/path/to/journal",
+        }
 
         # Print configuration file
         print("# jrnl config file")
