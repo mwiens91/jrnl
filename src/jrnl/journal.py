@@ -56,7 +56,7 @@ def get_existing_year_directories(journal_path: str) -> list[str]:
         A list of strings containing years for which there are year
         directories in the journal's base directory.
     """
-    return sorted([y for y in os.listdir(journal_path) if re.match(r"\d{4}", y)])
+    return sorted([y for y in os.listdir(journal_path) if re.fullmatch(r"\d{4}", y)])
 
 
 def get_years_existing_entry_dates(year: str, journal_path: str) -> list[datetime.date]:
@@ -78,7 +78,9 @@ def get_years_existing_entry_dates(year: str, journal_path: str) -> list[datetim
     file_names = os.listdir(year_dir_path)
 
     # Filter for valid dates
-    date_strings = [d[:-4] for d in file_names if re.match(r"\d{4}-\d{2}-\d{2}.txt", d)]
+    date_strings = [
+        d[:-4] for d in file_names if re.fullmatch(r"\d{4}-\d{2}-\d{2}\.txt", d)
+    ]
 
     # Build date objects for the dates
     dates = [datetime.datetime.strptime(d, "%Y-%m-%d").date() for d in date_strings]
