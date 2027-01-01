@@ -279,17 +279,14 @@ def parse_dates(
             do_find_closest_entry = False
 
         # Check for journal head
-        try:
-            assert date_string.lower() in ("head", "last", "latest")
+        if date_string.lower() in ("head", "last", "latest"):
+            try:
+                parsed_date = find_lastest_existing_entry(journal_path)
+            except JournalHeadNotFoundException:
+                # No journal head!
+                print("No existing journal entry found!", file=sys.stderr)
 
-            parsed_date = find_lastest_existing_entry(journal_path)
-        except JournalHeadNotFoundException:
-            # No journal head!
-            print("No existing journal entry found!", file=sys.stderr)
-
-            continue
-        except AssertionError:
-            pass
+                continue
 
         # Check for negative date offsetting
         if parsed_date is None:
