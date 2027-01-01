@@ -5,6 +5,7 @@ from functools import reduce
 import operator
 import os
 import re
+import shlex
 import subprocess
 import sys
 import typing
@@ -487,4 +488,4 @@ def open_entry(
         write_timestamp(entry_path)
 
     # Open the date's entry
-    subprocess.Popen([editor, entry_path]).wait()
+    subprocess.Popen([*shlex.split(editor), entry_path]).wait()

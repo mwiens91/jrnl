@@ -2,6 +2,7 @@
 
 import datetime
 import os
+import shlex
 import sys
 from .config import ConfigInvalidException, ConfigNotFoundException, get_config
 from .constants import (
@@ -55,7 +56,7 @@ def main() -> None:
     # Figure out what editor to use
     if runtime_args.editor is not None:
         editor_name = runtime_args.editor
-    elif is_program_available(config_dict[EDITOR]):
+    elif is_program_available(shlex.split(config_dict[EDITOR])[0]):
         editor_name = config_dict[EDITOR]
     elif is_program_available("sensible-editor"):
         editor_name = "sensible-editor"
