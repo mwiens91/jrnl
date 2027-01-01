@@ -93,39 +93,39 @@ def parse_runtime_arguments() -> argparse.Namespace:
             ),
         )
         grep_parser.add_argument("pattern", help="search pattern")
-    else:
-        # Continue as normal
-        parser.add_argument(
-            "dates",
-            help=("journal date(s) to open." " Defaults to right now."),
-            nargs="*",
-        )
-        parser.add_argument("-e", "--editor", help="editor to use")
-        parser.add_argument(
-            "--setup",
-            help="print configuration file and exit",
-            nargs=0,
-            action=PrintConfigAction,
-        )
-        parser.add_argument(
-            "--version", action="version", version="%(prog)s " + VERSION
-        )
-        timestamp_option = parser.add_mutually_exclusive_group()
-        timestamp_option.add_argument(
-            "-t",
-            "--timestamp",
-            help="write a timestamp before opening editor",
-            action="store_true",
-        )
-        timestamp_option.add_argument(
-            "--no-timestamp",
-            help="don't write a timestamp before opening editor",
-            action="store_true",
-        )
 
-    # This looks needlessly complicated, but it's necessary to pass in
-    # arbitrary options into grep
-    namespace, extras = parser.parse_known_args()
-    namespace.options = extras
+        namespace, extras = parser.parse_known_args()
+        namespace.options = extras
 
-    return namespace
+        return namespace
+
+    # Continue as normal
+    parser.add_argument(
+        "dates",
+        help=("journal date(s) to open." " Defaults to right now."),
+        nargs="*",
+    )
+    parser.add_argument("-e", "--editor", help="editor to use")
+    parser.add_argument(
+        "--setup",
+        help="print configuration file and exit",
+        nargs=0,
+        action=PrintConfigAction,
+    )
+    parser.add_argument(
+        "--version", action="version", version="%(prog)s " + VERSION
+    )
+    timestamp_option = parser.add_mutually_exclusive_group()
+    timestamp_option.add_argument(
+        "-t",
+        "--timestamp",
+        help="write a timestamp before opening editor",
+        action="store_true",
+    )
+    timestamp_option.add_argument(
+        "--no-timestamp",
+        help="don't write a timestamp before opening editor",
+        action="store_true",
+    )
+
+    return parser.parse_args()
