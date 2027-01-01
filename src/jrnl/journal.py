@@ -234,31 +234,12 @@ def parse_ancestor_offsets(date_arg: str) -> tuple[str, int]:
         argument's offsets have said to use the Nth ancestor of the
         passed in date.
     """
-    tilde_pattern = r".*~(-?\d*)$"
     offset = 0
 
-    # Deal with caret offsetting
-    saw_caret = False
+    while m := re.search(r"(?:\^|~(\d+)?)$", date_arg):
+        offset += int(m.group(1) or 1)
+        date_arg = date_arg[: m.start()]
 
-    while date_arg.endswith("^"):
-        saw_caret = True
-
-        offset += 1
-        date_arg = date_arg[:-1]
-
-    if saw_caret:
-        return (date_arg, offset)
-
-    # Deal with tilde offsetting
-    regex_match = re.match(tilde_pattern, date_arg)
-
-    if regex_match and regex_match.group(1):
-        offset_str = regex_match.group(1)
-
-        offset += int(offset_str)
-        date_arg = date_arg[: -(len(offset_str) + 1)]
-
-    # No offsets left to parse
     return (date_arg, offset)
 
 
