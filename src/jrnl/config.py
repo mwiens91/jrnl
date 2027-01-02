@@ -55,8 +55,11 @@ def get_config() -> dict[str, str | bool | int]:
                     # Bad config file
                     raise ConfigInvalidException
 
-                # Verify the config file contains required options
-                if not CONFIG_KEYS.issubset(set(config_dict.keys())):
+                # Verify the config file contains required options. Note
+                # that an empty file loads as None, not a dictionary.
+                if not isinstance(config_dict, dict) or not CONFIG_KEYS.issubset(
+                    config_dict
+                ):
                     raise ConfigInvalidException
 
                 # Expand path
