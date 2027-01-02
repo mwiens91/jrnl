@@ -51,8 +51,15 @@ def main() -> None:
     # Figure out what editor to use
     editor_name = runtime_args.editor or config_dict[EDITOR]
 
-    if not is_program_available(shlex.split(editor_name)[0]):
-        print(editor_name + " not available!", file=sys.stderr)
+    try:
+        editor_args = shlex.split(editor_name)
+    except ValueError as e:
+        # Unbalanced quotes or a trailing backslash
+        print(f"Invalid editor '{editor_name}': {e}", file=sys.stderr)
+        sys.exit(1)
+
+    if not editor_args or not is_program_available(editor_args[0]):
+        print(f"Editor '{editor_name}' not available!", file=sys.stderr)
         sys.exit(1)
 
     # Get today's datetime
