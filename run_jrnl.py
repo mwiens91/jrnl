@@ -5,9 +5,7 @@ import os
 import sys
 
 # Let me import jrnl
-# TODO: Is there a better way to do this without making src a package?
-os.chdir(os.path.join(os.getcwd(), "src"))
-sys.path.insert(0, "")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "src"))
 
 from jrnl.main import main
 
