@@ -54,14 +54,10 @@ def main() -> None:
             sys.exit(0)
 
     # Figure out what editor to use
-    if runtime_args.editor is not None:
-        editor_name = runtime_args.editor
-    elif is_program_available(shlex.split(config_dict[EDITOR])[0]):
-        editor_name = config_dict[EDITOR]
-    elif is_program_available("sensible-editor"):
-        editor_name = "sensible-editor"
-    else:
-        print(config_dict[EDITOR] + " not available!", file=sys.stderr)
+    editor_name = runtime_args.editor or config_dict[EDITOR]
+
+    if not is_program_available(shlex.split(editor_name)[0]):
+        print(editor_name + " not available!", file=sys.stderr)
         sys.exit(1)
 
     # Get today's datetime
