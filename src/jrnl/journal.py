@@ -320,7 +320,7 @@ def parse_date(
     if parsed_date is None:
         try:
             parsed_date = dateutil.parser.parse(date_string, fuzzy=True).date()
-        except ValueError:
+        except (ValueError, OverflowError):
             pass
 
     # Complain if the date couldn't be parsed
