@@ -13,6 +13,12 @@ import dateutil.parser
 from .helpers import find_closest_date
 
 
+class DateParseException(Exception):
+    """An exception used when a date argument can't be resolved to a date."""
+
+    pass
+
+
 class EntryNotFoundException(Exception):
     """A general exception used when an entry can't be found."""
 
@@ -243,10 +249,119 @@ def parse_ancestor_offsets(date_arg: str) -> tuple[str, int]:
     return (date_arg, offset)
 
 
+def parse_date(
+    date_string: str, late_night_date_offset: datetime.timedelta, journal_path: str
+) -> datetime.date:
+    """Parse a single date given in runtime arguments.
+
+    Args:
+        date_string: A string containing the date argument to be parsed.
+        late_night_date_offset: A datetime.timedelta specifying whether
+            to shift the raw date back a day.
+        journal_path: A string containing the path to the journal's base
+            directory.
+
+    Returns:
+        A datetime.date representing the entry date to open.
+
+    Raises:
+        DateParseException: The date argument couldn't be resolved to a
+            date. Contains a message explaining why.
+    """
+    original_date_string = date_string
+    parsed_date = None
+
+    # First deal with ancestor offseting
+    date_string, ancestor_offset = parse_ancestor_offsets(date_string)
+
+    # Then check for prefix @ (find closest date)
+    if date_string.startswith("@"):
+        # Remove the prefix
+        date_string = date_string[1:]
+
+        do_find_closest_entry = True
+    else:
+        do_find_closest_entry = False
+
+    # Check for journal head
+    if date_string.lower() in ("head", "last", "latest"):
+        try:
+            parsed_date = find_lastest_existing_entry(journal_path)
+        except JournalHeadNotFoundException:
+            # No journal head!
+            raise DateParseException("No existing journal entry found!")
+
+    # Check for negative date offsetting
+    if parsed_date is None:
+        try:
+            date_offset = int(date_string)
+
+            if date_offset > 0:
+                # Don't allow date offseting from the future. Check
+                # if the argument passed in is a date instead
+                raise ValueError
+
+            # Create datetime object using date offset from current
+            # day
+            parsed_date = (
+                datetime.date.today()
+                + datetime.timedelta(days=date_offset)
+                + late_night_date_offset
+            )
+        except OverflowError:
+            raise DateParseException("%s is too large an offset!" % date_offset)
+        except ValueError:
+            pass
+
+    # Check if the date-string is a proper date
+    if parsed_date is None:
+        try:
+            parsed_date = dateutil.parser.parse(date_string, fuzzy=True).date()
+        except ValueError:
+            pass
+
+    # Complain if the date couldn't be parsed
+    if parsed_date is None:
+        raise DateParseException("%s is not a valid date!" % date_string)
+
+    # Apply @ matching if it was provided
+    if do_find_closest_entry:
+        try:
+            parsed_date = find_closest_existing_entry(parsed_date, journal_path)
+        except EntryNeighbourNotFoundException:
+            # No existing journal entries!
+            raise DateParseException("No existing journal entry found!")
+
+    # Apply ancestor offseting if any was given
+    if ancestor_offset:
+        try:
+            parsed_date = find_entrys_nth_ancestor(
+                parsed_date, ancestor_offset, journal_path
+            )
+        except EntryArgumentNotFoundException:
+            # No entry to base ancestor off of
+            raise DateParseException(
+                "Base of %s does not correspond to an existing entry!\n"
+                "Ancestor lookup needs to be based on an existing entry!"
+                % original_date_string
+            )
+        except EntryAncestorNotFoundException:
+            # Ancestor does not exist
+            raise DateParseException(
+                "Ancestor %s does not exist!" % original_date_string
+            )
+
+    # All good!
+    return parsed_date
+
+
 def parse_dates(
-    date_args: str, late_night_date_offset: datetime.timedelta, journal_path: str
+    date_args: list[str], late_night_date_offset: datetime.timedelta, journal_path: str
 ) -> list[datetime.date]:
     """Parse dates given in runtime arguments.
+
+    Date arguments which can't be resolved to a date are skipped, with a
+    message printed to standard error.
 
     Args:
         date_args: A list of strings containing date arguments to be
@@ -259,110 +374,15 @@ def parse_dates(
     Returns:
         A list of datetime.dates representing the entry dates to open.
     """
-    # Parse dates given in runtime argument
     parsed_dates = []
 
     for date_string in date_args:
-        original_date_string = date_string
-        parsed_date = None
-
-        # First deal with ancestor offseting
-        date_string, ancestor_offset = parse_ancestor_offsets(date_string)
-
-        # Then check for prefix @ (find closest date)
-        if date_string.startswith("@"):
-            # Remove the prefix
-            date_string = date_string[1:]
-
-            do_find_closest_entry = True
-        else:
-            do_find_closest_entry = False
-
-        # Check for journal head
-        if date_string.lower() in ("head", "last", "latest"):
-            try:
-                parsed_date = find_lastest_existing_entry(journal_path)
-            except JournalHeadNotFoundException:
-                # No journal head!
-                print("No existing journal entry found!", file=sys.stderr)
-
-                continue
-
-        # Check for negative date offsetting
-        if parsed_date is None:
-            try:
-                date_offset = int(date_string)
-
-                if date_offset > 0:
-                    # Don't allow date offseting from the future. Check
-                    # if the argument passed in is a date instead
-                    raise ValueError
-
-                # Create datetime object using date offset from current
-                # day
-                parsed_date = (
-                    datetime.date.today()
-                    + datetime.timedelta(days=date_offset)
-                    + late_night_date_offset
-                )
-            except OverflowError:
-                print("%s is too large an offset!" % date_offset, file=sys.stderr)
-
-                continue
-            except ValueError:
-                pass
-
-        # Check if the date-string is a proper date
-        if parsed_date is None:
-            try:
-                parsed_date = dateutil.parser.parse(date_string, fuzzy=True).date()
-            except ValueError:
-                pass
-
-        # Complain if the date couldn't be parsed
-        if parsed_date is None:
-            print("%s is not a valid date!" % date_string, file=sys.stderr)
-
-            continue
-
-        # Apply @ matching if it was provided
-        if do_find_closest_entry:
-            try:
-                parsed_date = find_closest_existing_entry(parsed_date, journal_path)
-            except EntryNeighbourNotFoundException:
-                # No existing journal entries!
-                print("No existing journal entry found!", file=sys.stderr)
-
-        # Apply ancestor offseting if any was given
-        if ancestor_offset:
-            try:
-                parsed_date = find_entrys_nth_ancestor(
-                    parsed_date, ancestor_offset, journal_path
-                )
-            except EntryArgumentNotFoundException:
-                # No entry to base ancestor off of
-                print(
-                    "Base of %s does not correspond to an existing entry!"
-                    % original_date_string,
-                    file=sys.stderr,
-                )
-                print(
-                    "Ancestor lookup needs to be based on an existing entry!",
-                    file=sys.stderr,
-                )
-
-                continue
-            except EntryAncestorNotFoundException:
-                # Ancestor does not exist
-                print(
-                    "Ancestor %s does not exist!" % original_date_string,
-                    file=sys.stderr,
-                )
-
-                continue
-
-        # All good!
-        parsed_dates.append(parsed_date)
+        try:
+            parsed_dates.append(
+                parse_date(date_string, late_night_date_offset, journal_path)
+            )
+        except DateParseException as e:
+            print(e, file=sys.stderr)
 
     return parsed_dates
 
