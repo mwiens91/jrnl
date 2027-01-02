@@ -43,14 +43,10 @@ Source = "https://github.com/mwiens91/jrnl"
 target-version = ['py310', 'py311', 'py312']
 
 [tool.hatch.build.targets.wheel]
-man = "/usr/local/man/man1"
 packages= ["src/jrnl"]
 
 [tool.hatch.build.targets.sdist]
 include = ["src/jrnl"]
-
-[tool.hatch.build.targets.wheel.shared-data]
-man = "/usr/local/man/man1"
 
 [tool.hatch.version]
 path = "src/jrnl/version.py"
