@@ -387,32 +387,29 @@ def parse_dates(
     return parsed_dates
 
 
-def write_timestamp(
-    entry_path: str, this_datetime: datetime.datetime = datetime.datetime.today()
-) -> None:
+def write_timestamp(entry_path: str) -> None:
     """Write timestamp to entry, if one doesn't already exist.
 
-    Modifies a text file to include the passed in datetime's time and
-    possibly date in ISO 8601 format. How this works depends on the file
+    Modifies a text file to include the current time and possibly date in
+    ISO 8601 format. How this works depends on the file
     being created/modified:
 
     (1) If the entry text file doesn't already exist, create it
         and write the date and time to the top of the file.
     (2) If the entry already exists, look inside and see if
-        the datetime's date is already written.  If the datetime's date
+        the current date is already written.  If the current date
         is not written, append the date and time to the file, ensuring
         at least one empty line between the date and time and whatever
-        text came before it. If the datetime's date *is* written, follow
+        text came before it. If the current date *is* written, follow
         the same steps as but omit writing the date; i.e., write only
         the time.
 
     Args:
         entry_path: A string containing a path to a entry, already
             created or not.
-        this_datetime: An optional datetime.datetime object representing
-            the time to write a timestamp for.
     """
     # Get strings for today's date and time
+    this_datetime = datetime.datetime.today()
     this_date = this_datetime.strftime("%Y-%m-%d")
     this_time = this_datetime.strftime("%H:%M")
 
