@@ -3,7 +3,7 @@
 from bisect import bisect_left
 import datetime
 import os
-import subprocess
+import shutil
 
 
 def find_closest_date(
@@ -56,21 +56,13 @@ def get_user_editor() -> str:
 def is_program_available(program_name: str) -> bool:
     """Find if program passed in is available.
 
-    There's probably a better way to do this that's portable, and in a
-    sense this is not "safe", but for the scope of this program, this
-    approach is fine.
-
     Args:
         program_name: A string containing a program name.
 
     Returns:
         A boolean specifying whether the program specified is available.
     """
-    return not subprocess.Popen(
-        ["bash", "-c", "type " + program_name],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-    ).wait()
+    return shutil.which(program_name) is not None
 
 
 def prompt(query: str) -> bool:
