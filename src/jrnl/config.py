@@ -62,12 +62,13 @@ def get_config() -> dict[str, str | bool | int]:
                 ):
                     raise ConfigInvalidException
 
-                # Expand path
-                # TODO: you should probably validate the path too and
-                # ensure it's a valid absolute path
+                # Expand path and ensure it's absolute
                 config_dict[JOURNAL_PATH] = os.path.expanduser(
                     os.path.expandvars(config_dict[JOURNAL_PATH])
                 )
+
+                if not os.path.isabs(config_dict[JOURNAL_PATH]):
+                    raise ConfigInvalidException
 
                 return config_dict
 
