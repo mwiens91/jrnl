@@ -81,13 +81,20 @@ def get_years_existing_entry_dates(year: str, journal_path: str) -> list[datetim
     year_dir_path = os.path.join(journal_path, year)
     file_names = os.listdir(year_dir_path)
 
-    # Filter for valid dates
+    # Filter for file names that look like dates
     date_strings = [
         d[:-4] for d in file_names if re.fullmatch(r"\d{4}-\d{2}-\d{2}\.txt", d)
     ]
 
     # Build date objects for the dates
-    dates = [datetime.datetime.strptime(d, "%Y-%m-%d").date() for d in date_strings]
+    dates = []
+
+    for date_string in date_strings:
+        try:
+            dates.append(datetime.datetime.strptime(date_string, "%Y-%m-%d").date())
+        except ValueError:
+            # Not a real date (e.g., 2020-13-45), so ignore it
+            pass
 
     return sorted(dates)
 
