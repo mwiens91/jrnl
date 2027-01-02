@@ -2,7 +2,14 @@
 
 import os
 import yaml
-from .constants import CONFIG_KEYS, JOURNAL_PATH
+from .constants import (
+    CONFIG_KEYS,
+    CREATE_NEW_ENTRIES_WHEN_SPECIFYING_DATES,
+    EDITOR,
+    HOURS_PAST_MIDNIGHT_INCLUDED_IN_DATE,
+    JOURNAL_PATH,
+    WRITE_TIMESTAMPS_BY_DEFAULT,
+)
 
 
 class ConfigNotFoundException(Exception):
@@ -15,6 +22,42 @@ class ConfigInvalidException(Exception):
     """An exception used specified config is invalid."""
 
     pass
+
+
+def find_config_problems(config_dict: dict) -> list[str]:
+    """Find problems with the values in a config dictionary.
+
+    Args:
+        config_dict: A dictionary containing all required config options.
+
+    Returns:
+        A list of strings describing each invalid value. Empty if all
+        values are valid.
+    """
+    problems = []
+
+    for key in (EDITOR, JOURNAL_PATH):
+        value = config_dict[key]
+
+        if not isinstance(value, str) or not value.strip():
+            problems.append(f"{key} must be a non-empty string, got {value!r}")
+
+    # Check the exact type here, since bool is a subclass of int
+    hours = config_dict[HOURS_PAST_MIDNIGHT_INCLUDED_IN_DATE]
+
+    if type(hours) is not int or not 0 <= hours <= 23:
+        problems.append(
+            f"{HOURS_PAST_MIDNIGHT_INCLUDED_IN_DATE} must be an integer "
+            f"from 0 to 23, got {hours!r}"
+        )
+
+    for key in (CREATE_NEW_ENTRIES_WHEN_SPECIFYING_DATES, WRITE_TIMESTAMPS_BY_DEFAULT):
+        value = config_dict[key]
+
+        if not isinstance(value, bool):
+            problems.append(f"{key} must be true or false, got {value!r}")
+
+    return problems
 
 
 def get_config() -> dict[str, str | bool | int]:
@@ -66,6 +109,13 @@ def get_config() -> dict[str, str | bool | int]:
                     raise ConfigInvalidException(
                         f"{config_path} is missing required options: "
                         + ", ".join(sorted(missing_keys))
+                    )
+
+                # Verify the values of the options
+                if problems := find_config_problems(config_dict):
+                    raise ConfigInvalidException(
+                        f"{config_path} has invalid options:\n  "
+                        + "\n  ".join(problems)
                     )
 
                 # Expand path and ensure it's absolute
