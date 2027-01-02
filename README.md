@@ -132,8 +132,9 @@ If in your config file you have
 hours_past_midnight_included_in_date: N
 ```
 
-where `N` is some postive integer; then for a given date, at 0`N`:00 or
-earlier, jrnl will open up the day before's journal entry.
+where `N` is some positive integer; then for a given date, before
+0`N`:00, jrnl will open up the day before's journal entry. For example,
+if `N` is 4, then 03:59 counts as the previous day, but 04:00 doesn't.
 
 :confused: What? Here's the motivation:
 
@@ -142,7 +143,7 @@ than morning. Likewise, you might want a journal chunk (for lack of a
 better term) written at 02:00 to be in the same entry as chunks from
 (technically) the previous day. If you do want such a thing, you can
 specify a time in your config file: at any time before this specified
-time (inclusive), jrnl will open up the day before's journal entry.
+time (exclusive), jrnl will open up the day before's journal entry.
 
 ## Journal structure
 

@@ -58,7 +58,9 @@ def main() -> None:
     # Get today's datetime
     today = datetime.datetime.today()
 
-    # Respect the "hours past midnight included in date" setting
+    # Respect the "hours past midnight included in date" setting. The
+    # cutoff is exclusive: if it's 4, then 03:59 is included but 04:00
+    # isn't. This means that 0 turns the setting off.
     if today.hour < config_dict[HOURS_PAST_MIDNIGHT_INCLUDED_IN_DATE]:
         latenight_date_offset = datetime.timedelta(days=-1)
     else:
