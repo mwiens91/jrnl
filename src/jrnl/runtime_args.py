@@ -80,6 +80,7 @@ def parse_runtime_arguments() -> argparse.Namespace:
         # Add grep subcommand
         grep_parser = subparsers.add_parser(
             "grep",
+            usage="%(prog)s [OPTIONS] PATTERN",
             description=(
                 "%(prog)s - "
                 "print lines from a time span matching a pattern."
@@ -92,10 +93,20 @@ def parse_runtime_arguments() -> argparse.Namespace:
                 " Will accept any grep options."
             ),
         )
-        grep_parser.add_argument("pattern", help="search pattern")
 
-        namespace, extras = parser.parse_known_args()
-        namespace.options = extras
+        # argparse can't tell which unknown options take values, so don't
+        # let it interpret grep's arguments. A lone help flag is ours;
+        # otherwise -h is grep's own option (--no-filename).
+        grep_args = sys.argv[2:]
+
+        if not grep_args:
+            grep_parser.error("a search pattern is required")
+
+        if grep_args in (["-h"], ["--help"]):
+            grep_parser.parse_args(grep_args)
+
+        namespace = parser.parse_args(["grep"])
+        namespace.grep_args = grep_args
 
         return namespace
 

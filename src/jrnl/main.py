@@ -36,12 +36,7 @@ def main() -> None:
     # Use grep mode if requested
     try:
         if runtime_args.subparser_name == "grep":
-            grep_wrapper(
-                runtime_args.pattern,
-                config_dict[JOURNAL_PATH],
-                extra_opts=runtime_args.options,
-            )
-            sys.exit(0)
+            sys.exit(grep_wrapper(runtime_args.grep_args, config_dict[JOURNAL_PATH]))
     except AttributeError:
         # Grep mode not requested
         pass

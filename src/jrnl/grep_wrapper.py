@@ -3,23 +3,22 @@
 import subprocess
 
 
-def grep_wrapper(pattern: str, journal_root: str, extra_opts: list[str] | None = None):
+def grep_wrapper(grep_args: list[str], journal_root: str) -> int:
     """Implements a grep search for jrnl.
 
     Args:
-        pattern: A string containing the grep search pattern.
+        grep_args: A list of strings containing the arguments (options
+            and pattern) to pass to grep.
         journal_root: A string containing the journal root's path.
-        extra_ops: An optional list of strings contiaining extra options
-            to supply to grep.
-    """
-    # Make extra options an empty list if they don't exist
-    if extra_opts is None:
-        extra_opts = []
 
-    # Now grep - recursively and ignoring binary files
+    Returns:
+        An integer containing grep's exit status.
+    """
+    # Grep recursively and ignoring binary files
     try:
-        subprocess.Popen(
-            ["grep", "-r", "-I"] + extra_opts + [pattern, journal_root]
-        ).wait()
+        return subprocess.run(
+            ["grep", "-r", "-I"] + grep_args + [journal_root]
+        ).returncode
     except KeyboardInterrupt:
-        pass
+        # Conventional exit status for an interrupted program
+        return 130
