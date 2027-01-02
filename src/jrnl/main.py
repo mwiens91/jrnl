@@ -34,12 +34,8 @@ def main() -> None:
         sys.exit(1)
 
     # Use grep mode if requested
-    try:
-        if runtime_args.subparser_name == "grep":
-            sys.exit(grep_wrapper(runtime_args.grep_args, config_dict[JOURNAL_PATH]))
-    except AttributeError:
-        # Grep mode not requested
-        pass
+    if runtime_args.subparser_name == "grep":
+        sys.exit(grep_wrapper(runtime_args.grep_args, config_dict[JOURNAL_PATH]))
 
     # Make sure journal root directory exists
     if not os.path.isdir(config_dict[JOURNAL_PATH]):

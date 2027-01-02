@@ -110,7 +110,8 @@ def parse_runtime_arguments() -> argparse.Namespace:
 
         return namespace
 
-    # Continue as normal
+    # Continue as normal, without a subcommand
+    parser.set_defaults(subparser_name=None)
     parser.add_argument(
         "dates",
         help=("journal date(s) to open." " Defaults to right now."),
