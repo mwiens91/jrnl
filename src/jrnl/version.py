@@ -2,5 +2,5 @@
 
 NAME = "jrnl"
 PYPINAME = "jrnl-mw"
-VERSION = "1.4.2"
+VERSION = "1.4.3"
 DESCRIPTION = "write a journal"

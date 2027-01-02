@@ -83,14 +83,10 @@ def parse_runtime_arguments() -> argparse.Namespace:
             usage="%(prog)s [OPTIONS] PATTERN",
             description=(
                 "%(prog)s - "
-                "print lines from a time span matching a pattern."
-                " Will accept all grep options (which are not "
+                "search journal entries for lines matching a pattern."
+                " Will accept all grep options (which are not"
                 " listed here);"
                 " see 'man grep' for more details."
-            ),
-            help=(
-                "print lines from a time span matching a pattern."
-                " Will accept any grep options."
             ),
         )
 
@@ -139,5 +135,14 @@ def parse_runtime_arguments() -> argparse.Namespace:
         help="don't write a timestamp before opening editor",
         action="store_true",
     )
+
+    # The grep subcommand isn't registered here, so list it in the help
+    # using a group from a throwaway parser. This lets argparse style it
+    # like everything else without it affecting how arguments are parsed.
+    commands = argparse.ArgumentParser().add_argument_group("commands")
+    commands.add_argument(
+        "grep", help=f"search journal entries using grep (see '{NAME} grep --help')"
+    )
+    parser._action_groups.append(commands)
 
     return parser.parse_args()
