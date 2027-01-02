@@ -1,8 +1,6 @@
 """Contains functions relating to opening journal entries."""
 
 import datetime
-from functools import reduce
-import operator
 import os
 import re
 import shlex
@@ -107,17 +105,11 @@ def get_all_entry_dates(journal_path: str) -> list[datetime.date]:
         A list of datetime.dates corresponsing to dates for which there
         are existing entries.
     """
-    entries_by_year = [
-        entry
-        for entry in [
-            get_years_existing_entry_dates(year, journal_path)
-            for year in get_existing_year_directories(journal_path)
-        ]
+    return [
+        date
+        for year in get_existing_year_directories(journal_path)
+        for date in get_years_existing_entry_dates(year, journal_path)
     ]
-
-    # See https://stackoverflow.com/a/45323085 for a comparison of
-    # flattening solutions in Python (hint: it's the one I'm using here)
-    return reduce(operator.iconcat, entries_by_year, [])
 
 
 def find_entrys_nth_ancestor(
