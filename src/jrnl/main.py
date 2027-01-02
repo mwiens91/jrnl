@@ -27,10 +27,14 @@ def main() -> None:
     try:
         config_dict = get_config()
     except ConfigNotFoundException:
-        print("No config file found!", file=sys.stderr)
+        print(
+            "No config file found! "
+            "Run 'jrnl --setup' to print one to save at ~/.jrnlrc.",
+            file=sys.stderr,
+        )
         sys.exit(1)
-    except ConfigInvalidException:
-        print("Config file invalid!", file=sys.stderr)
+    except ConfigInvalidException as e:
+        print(e, file=sys.stderr)
         sys.exit(1)
 
     # Use grep mode if requested

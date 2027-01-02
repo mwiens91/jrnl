@@ -51,16 +51,22 @@ def get_config() -> dict[str, str | bool | int]:
                 # Try loading the config file
                 try:
                     config_dict = yaml.safe_load(config_file)
-                except yaml.YAMLError:
+                except yaml.YAMLError as e:
                     # Bad config file
-                    raise ConfigInvalidException
+                    raise ConfigInvalidException(
+                        f"{config_path} is not valid YAML: {e}"
+                    )
 
                 # Verify the config file contains required options. Note
                 # that an empty file loads as None, not a dictionary.
-                if not isinstance(config_dict, dict) or not CONFIG_KEYS.issubset(
-                    config_dict
-                ):
-                    raise ConfigInvalidException
+                if not isinstance(config_dict, dict):
+                    config_dict = {}
+
+                if missing_keys := CONFIG_KEYS.difference(config_dict):
+                    raise ConfigInvalidException(
+                        f"{config_path} is missing required options: "
+                        + ", ".join(sorted(missing_keys))
+                    )
 
                 # Expand path and ensure it's absolute
                 config_dict[JOURNAL_PATH] = os.path.expanduser(
@@ -68,7 +74,10 @@ def get_config() -> dict[str, str | bool | int]:
                 )
 
                 if not os.path.isabs(config_dict[JOURNAL_PATH]):
-                    raise ConfigInvalidException
+                    raise ConfigInvalidException(
+                        f"{JOURNAL_PATH} in {config_path} must be an absolute "
+                        f"path, got '{config_dict[JOURNAL_PATH]}'"
+                    )
 
                 return config_dict
 
