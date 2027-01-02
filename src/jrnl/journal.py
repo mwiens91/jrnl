@@ -282,6 +282,10 @@ def parse_date(
     else:
         do_find_closest_entry = False
 
+    # Complain if there's nothing left (e.g., the argument was just "@")
+    if not date_string.strip():
+        raise DateParseException("No date given in '%s'!" % original_date_string)
+
     # Check for journal head
     if date_string.lower() in ("head", "last", "latest"):
         try:
